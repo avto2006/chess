@@ -15,6 +15,7 @@ import { soundManager } from './chessEngine/sounds';
 import { loadStats, recordGameResult, resetStats } from './chessEngine/stats';
 import { getGameResultHeadline, TIME_CONTROLS } from './chessEngine/terminology';
 import type {
+  AppSection,
   BotId,
   ColorChoice,
   GameResult,
@@ -30,6 +31,8 @@ import { PlayerBar } from './components/PlayerBar';
 import { GameSidebar } from './components/GameSidebar';
 import { PromotionModal } from './components/PromotionModal';
 import { GameOverModal } from './components/GameOverModal';
+import { PuzzlesView } from './components/PuzzlesView';
+import { LearnView } from './components/LearnView';
 import { Footer } from './components/Footer';
 
 const SOUND_STORAGE_KEY = 'mochadake_sound';
@@ -46,6 +49,7 @@ function getInitialSound(): boolean {
 
 const ChessApp: React.FC = () => {
   // Navigation & Setup State
+  const [activeSection, setActiveSection] = useState<AppSection>('play');
   const [view, setView] = useState<'setup' | 'game'>('setup');
   const [selectedBotId, setSelectedBotId] = useState<BotId>('nino');
   const [colorChoice, setColorChoice] = useState<ColorChoice>('w');
@@ -148,7 +152,7 @@ const ChessApp: React.FC = () => {
 
   // Bot turn scheduler
   useEffect(() => {
-    if (view !== 'game' || gameResult) return;
+    if (activeSection !== 'play' || view !== 'game' || gameResult) return;
 
     const chess = chessRef.current;
     if (chess.turn() === playerColor) return;
@@ -190,11 +194,11 @@ const ChessApp: React.FC = () => {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [view, fen, gameResult, playerColor, selectedBotId, finalizeGame]);
+  }, [activeSection, view, fen, gameResult, playerColor, selectedBotId, finalizeGame]);
 
   // Countdown clock
   useEffect(() => {
-    if (view !== 'game' || gameResult) return;
+    if (activeSection !== 'play' || view !== 'game' || gameResult) return;
     if (whiteTime === null || blackTime === null) return;
 
     const interval = window.setInterval(() => {
@@ -221,7 +225,7 @@ const ChessApp: React.FC = () => {
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [view, gameResult, whiteTime === null, blackTime === null, playerColor, selectedBotId, finalizeGame]);
+  }, [activeSection, view, gameResult, whiteTime === null, blackTime === null, playerColor, selectedBotId, finalizeGame]);
 
   const executeUserMove = (from: Square, to: Square, promotion?: PieceSymbol) => {
     if (gameResult) return;
@@ -352,15 +356,23 @@ const ChessApp: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors">
       <Header
+        activeSection={activeSection}
+        onSelectSection={setActiveSection}
         stats={stats}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
-        onLogoClick={view === 'game' ? handleReturnToMenu : undefined}
-        inGame={view === 'game'}
+        onLogoClick={() => {
+          setActiveSection('play');
+          if (view === 'game') handleReturnToMenu();
+        }}
       />
 
       <main className="flex-1 flex flex-col justify-center">
-        {view === 'setup' ? (
+        {activeSection === 'puzzles' ? (
+          <PuzzlesView />
+        ) : activeSection === 'learn' ? (
+          <LearnView />
+        ) : view === 'setup' ? (
           <BotSelector
             selectedBotId={selectedBotId}
             onSelectBot={setSelectedBotId}
@@ -415,7 +427,7 @@ const ChessApp: React.FC = () => {
       <Footer />
 
       {/* Promotion Modal */}
-      {pendingPromotion && (
+      {activeSection === 'play' && pendingPromotion && (
         <PromotionModal
           color={pendingPromotion.color}
           onSelect={(piece) =>
@@ -426,7 +438,7 @@ const ChessApp: React.FC = () => {
       )}
 
       {/* Game Over Modal */}
-      {gameResult && showGameOverModal && (
+      {activeSection === 'play' && gameResult && showGameOverModal && (
         <GameOverModal
           result={gameResult}
           playerColor={playerColor}

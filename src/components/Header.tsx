@@ -1,40 +1,45 @@
 import React from 'react';
-import { Moon, Sun, Volume2, VolumeX, Trophy } from 'lucide-react';
+import { BookOpen, Moon, Puzzle, Sun, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { useTheme } from '../theme/ThemeContext';
-import type { GameStats } from '../types/chess';
+import type { AppSection, GameStats } from '../types/chess';
 
 interface HeaderProps {
+  activeSection: AppSection;
+  onSelectSection: (section: AppSection) => void;
   stats: GameStats;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onLogoClick?: () => void;
-  inGame: boolean;
 }
 
+const NAV_ITEMS: { id: AppSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'play', label: 'თამაში', icon: Swords },
+  { id: 'puzzles', label: 'ფაზლები', icon: Puzzle },
+  { id: 'learn', label: 'სწავლება', icon: BookOpen },
+];
+
 export const Header: React.FC<HeaderProps> = ({
+  activeSection,
+  onSelectSection,
   stats,
   soundEnabled,
   onToggleSound,
   onLogoClick,
-  inGame,
 }) => {
   const { theme, toggleTheme } = useTheme();
   const totalGames = stats.wins + stats.losses + stats.draws;
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-emerald-100/90 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 w-full border-b border-emerald-100/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
         {/* Brand Logo */}
         <button
           type="button"
           onClick={onLogoClick}
-          className={`flex items-center gap-2.5 group text-left ${
-            inGame ? 'cursor-pointer' : 'cursor-default'
-          }`}
-          title={inGame ? 'მთავარ მენიუში დაბრუნება' : 'მოჭადრაკე'}
+          className="flex items-center gap-2.5 group text-left cursor-pointer shrink-0"
+          title="მთავარ ეკრანზე გადასვლა"
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center shadow-sm shadow-emerald-500/20 group-hover:scale-[1.03] transition-transform">
-            {/* Minimalist King/Knight Chess Emblem */}
             <svg
               viewBox="0 0 32 32"
               className="w-5 h-5 sm:w-6 sm:h-6 text-white fill-current"
@@ -47,17 +52,42 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
               მოჭადრაკე
             </span>
-            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5 hidden sm:block">
+            <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5 hidden lg:block">
               ქართული საჭადრაკო პლატფორმა
             </span>
           </div>
         </button>
 
+        {/* Desktop Center Navigation */}
+        <nav
+          aria-label="მთავარი ნავიგაცია"
+          className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70"
+        >
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            const isActive = activeSection === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onSelectSection(id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-700/60'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
         {/* Right Controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {/* Compact Stats Pill */}
           <div
-            className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50/80 dark:bg-slate-800/90 border border-emerald-100 dark:border-slate-700/80 text-xs font-semibold"
+            className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50/80 dark:bg-slate-800/90 border border-emerald-100 dark:border-slate-700/80 text-xs font-semibold"
             title="პირადი სტატისტიკა"
           >
             <Trophy className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -72,9 +102,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="text-rose-600 dark:text-rose-400">
               {stats.losses} წაგება
             </span>
-            {totalGames === 0 && (
-              <span className="sr-only">სულ 0 პარტია</span>
-            )}
+            {totalGames === 0 && <span className="sr-only">სულ 0 პარტია</span>}
           </div>
 
           {/* Sound Toggle */}
@@ -115,6 +143,31 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Row */}
+      <nav
+        aria-label="მობილური ნავიგაცია"
+        className="md:hidden border-t border-slate-100 dark:border-slate-800 px-3 py-1.5 grid grid-cols-3 gap-1.5 bg-slate-50/70 dark:bg-slate-900/70"
+      >
+        {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+          const isActive = activeSection === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSelectSection(id)}
+              className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                isActive
+                  ? 'bg-emerald-500 text-white dark:text-slate-950 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </header>
   );
 };

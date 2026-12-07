@@ -73,3 +73,49 @@ export interface CapturedSummary {
   whiteAdvantage: number;
   blackAdvantage: number;
 }
+
+export type AppSection = 'play' | 'puzzles' | 'learn';
+
+export type PuzzleStatus = 'playing' | 'solved' | 'failed';
+
+export interface PuzzleDefinition {
+  id: string;
+  number: number;
+  title: string;
+  theme: string;
+  description: string;
+  playerColor: Color;
+  playerMovesCount: number;
+  initialFen: string;
+  /** Alternating full sequence: [playerMove1, oppReply1, playerMove2, oppReply2, ...] in SAN */
+  solutionMoves: string[];
+  hint: string;
+}
+
+export interface PuzzleState {
+  puzzleId: string;
+  initialFen: string;
+  currentFen: string;
+  moveIndex: number;
+  attemptsLeft: number;
+  status: PuzzleStatus;
+  moveHistory: string[];
+  lastMove: LastMoveSquares | null;
+}
+
+export interface LessonDefinition {
+  id: string;
+  number: number;
+  title: string;
+  subtitle: string;
+  theoryPoints: string[];
+  taskTitle: string;
+  taskInstruction: string;
+  playerColor: Color;
+  initialFen: string;
+  /** Either exact SAN sequence (like Lesson 1 & 2) or 'safe_escape_f4' for Lesson 3 */
+  validationMode: 'sequence' | 'safe_escape_f4';
+  solutionMoves: string[];
+  hintText: string;
+  successMessage: string;
+}

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { Chess, Color, Move, Square } from 'chess.js';
 import type { LastMoveSquares } from '../types/chess';
 import { ChessPiece } from './ChessPiece';
@@ -30,6 +30,12 @@ export const Board: React.FC<BoardProps> = ({
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
   const [draggedFrom, setDraggedFrom] = useState<Square | null>(null);
   const [dragOverSquare, setDragOverSquare] = useState<Square | null>(null);
+
+  useEffect(() => {
+    setSelectedSquare(null);
+    setDraggedFrom(null);
+    setDragOverSquare(null);
+  }, [fen]);
 
   // Recompute board matrix whenever fen changes
   const boardGrid = useMemo(() => {
